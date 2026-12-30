@@ -1,0 +1,11 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+.streamlit/secrets.toml
+*.egg-info/
+demo_operations.csv
+synthetic_cdr_operations_demo.csv
