@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A browser preview of a synthetic, process-agnostic CDR operations and MRV portfolio demo.">
+    <title>CDR Operations &amp; MRV Intelligence — Demo</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #172f2a;
+        --muted: #596c65;
+        --paper: #f5f8f6;
+        --surface: #ffffff;
+        --line: #dce5df;
+        --green: #186b52;
+        --teal: #258a83;
+        --amber: #ca8033;
+        --warning-bg: #fff5df;
+        --warning-line: #f0d7a8;
+        --warning-ink: #614313;
+        --shadow: 0 10px 32px rgb(23 47 42 / 7%);
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+
+      a { color: var(--green); }
+
+      .shell {
+        width: min(1120px, calc(100% - 32px));
+        margin: 0 auto;
+      }
+
+      header {
+        padding: 22px 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .topline, .title-row, .card-head, .control-row, .legend {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .eyebrow {
+        margin: 0;
+        color: var(--green);
+        font-size: 0.78rem;
+        font-weight: 750;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+      }
+
+      .repo-link {
+        font-size: 0.92rem;
+        font-weight: 650;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 3px;
+      }
+
+      main { padding: 34px 0 52px; }
+
+      h1 {
+        margin: 8px 0 4px;
+        font-size: clamp(2rem, 5vw, 3.3rem);
+        letter-spacing: -0.045em;
+        line-height: 1.08;
+      }
+
+      .lede {
+        max-width: 760px;
+        margin: 0 0 22px;
+        color: var(--muted);
+        font-size: 1.08rem;
+      }
+
+      .notice {
+        margin: 22px 0 24px;
+        padding: 14px 16px;
+        border: 1px solid var(--warning-line);
+        border-radius: 12px;
+        background: var(--warning-bg);
+        color: var(--warning-ink);
+      }
+
+      .notice strong { display: block; margin-bottom: 2px; }
+
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 300px;
+        gap: 18px;
+        align-items: start;
+      }
+
+      .content, .side { display: grid; gap: 18px; }
+
+      .card {
+        min-width: 0;
+        padding: 20px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+      }
+
+      .card h2 {
+        margin: 0;
+        font-size: 1.14rem;
+        letter-spacing: -0.02em;
+      }
+
+      .card p { color: var(--muted); }
+      .card-head { margin-bottom: 10px; }
+      .small { margin: 2px 0 0; font-size: 0.88rem; }
+
+      .metric-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .metric {
+        padding: 15px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fbfdfb;
+      }
+
+      .metric-label {
+        display: block;
+        color: var(--muted);
+        font-size: 0.84rem;
+      }
+
+      .metric-value {
+        display: block;
+        margin-top: 5px;
+        font-size: clamp(1.35rem, 3vw, 1.9rem);
+        font-weight: 750;
+        letter-spacing: -0.035em;
+        line-height: 1.2;
+      }
+
+      .control { margin: 18px 0 22px; }
+      .control:first-child { margin-top: 0; }
+      .control:last-child { margin-bottom: 0; }
+      .control-row { margin-bottom: 6px; }
+      .control label { font-weight: 650; }
+      output { color: var(--green); font-variant-numeric: tabular-nums; font-weight: 700; }
+
+      input[type="range"] {
+        width: 100%;
+        accent-color: var(--green);
+      }
+
+      .range-ends {
+        display: flex;
+        justify-content: space-between;
+        color: var(--muted);
+        font-size: 0.78rem;
+      }
+
+      .formula {
+        overflow-wrap: anywhere;
+        margin: 12px 0;
+        padding: 12px;
+        border-radius: 10px;
+        background: #eff5f1;
+        color: var(--ink);
+        font: 0.92rem/1.6 ui-monospace, SFMono-Regular, Consolas, monospace;
+      }
+
+      .line-items {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 8px 16px;
+        margin: 12px 0 0;
+        font-size: 0.92rem;
+      }
+
+      .line-items dt { color: var(--muted); }
+      .line-items dd {
+        margin: 0;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        font-weight: 650;
+      }
+
+      .chart {
+        display: block;
+        width: 100%;
+        height: auto;
+        min-height: 200px;
+        overflow: visible;
+      }
+
+      .legend {
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        margin: 10px 0 0;
+        color: var(--muted);
+        font-size: 0.84rem;
+      }
+
+      .legend-item { display: inline-flex; align-items: center; gap: 7px; }
+      .swatch { width: 17px; height: 3px; border-radius: 2px; }
+      .chart-empty { color: var(--muted); }
+
+      .status {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      .status.error { color: #a52e2e; }
+
+      details { margin-top: 12px; }
+      summary { cursor: pointer; font-weight: 650; }
+      details p { margin: 10px 0 0; }
+      footer {
+        margin-top: 24px;
+        padding-top: 18px;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      @media (max-width: 820px) {
+        .layout { grid-template-columns: 1fr; }
+        .side { grid-row: 1; }
+      }
+
+      @media (max-width: 520px) {
+        .topline, .title-row { align-items: flex-start; flex-direction: column; }
+        .metric-grid { grid-template-columns: 1fr; }
+        .card { padding: 16px; }
+        .chart { min-height: 170px; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="shell topline">
+        <p class="eyebrow">Portfolio demo · browser preview</p>
+        <a class="repo-link" href="https://github.com/SynPmk/cdr-ops-mrv-intelligence">View source on GitHub ↗</a>
+      </div>
+    </header>
+    <main class="shell">
+      <div class="title-row">
+        <div>
+          <h1>CDR Operations &amp;<br>MRV Intelligence</h1>
+          <p class="lede">A small, process-agnostic dashboard for exploring synthetic operations data, time-aware forecast evaluation, and transparent scenario accounting.</p>
+        </div>
+      </div>
+
+      <aside class="notice" role="note">
+        <strong>Simulation only</strong>
+        Every observation below is generated for this demo. Nothing here is an empirical measurement, certified MRV, a full life-cycle assessment, or a verified carbon-removal claim.
+      </aside>
+
+      <p class="status" id="load-status" role="status">Loading the reproducible synthetic sample…</p>
+      <div class="layout" id="dashboard" hidden>
+        <div class="content">
+          <section class="card" aria-labelledby="metrics-title">
+            <div class="card-head">
+              <div>
+                <h2 id="metrics-title">Scenario summary</h2>
+                <p class="small" id="period-label"></p>
+              </div>
+              <span class="eyebrow">Synthetic</span>
+            </div>
+            <div class="metric-grid">
+              <div class="metric">
+                <span class="metric-label">Gross captured CO₂</span>
+                <strong class="metric-value" id="gross-value">—</strong>
+              </div>
+              <div class="metric">
+                <span class="metric-label">Scenario net removal</span>
+                <strong class="metric-value" id="net-value">—</strong>
+              </div>
+              <div class="metric">
+                <span class="metric-label">Potential capture outliers</span>
+                <strong class="metric-value" id="outlier-value">—</strong>
+              </div>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="capture-title">
+            <div class="card-head">
+              <div>
+                <h2 id="capture-title">Daily capture</h2>
+                <p class="small">Generated gross capture, tonnes CO₂ per day.</p>
+              </div>
+            </div>
+            <svg class="chart" id="capture-chart" viewBox="0 0 960 300" role="img" aria-label="Synthetic daily capture trend"></svg>
+          </section>
+
+          <section class="card" aria-labelledby="forecast-title">
+            <div class="card-head">
+              <div>
+                <h2 id="forecast-title">Forecast comparison</h2>
+                <p class="small" id="forecast-window"></p>
+              </div>
+            </div>
+            <div class="metric-grid">
+              <div class="metric">
+                <span class="metric-label">Random forest MAE</span>
+                <strong class="metric-value" id="model-mae">—</strong>
+              </div>
+              <div class="metric">
+                <span class="metric-label">Lag-7 baseline MAE</span>
+                <strong class="metric-value" id="baseline-mae">—</strong>
+              </div>
+              <div class="metric">
+                <span class="metric-label">Evaluation</span>
+                <strong class="metric-value">Later dates</strong>
+              </div>
+            </div>
+            <svg class="chart" id="forecast-chart" viewBox="0 0 960 300" role="img" aria-label="Synthetic holdout capture compared with random forest and lag-seven forecasts"></svg>
+            <div class="legend" aria-label="Forecast chart legend">
+              <span class="legend-item"><span class="swatch" style="background:#172f2a"></span>Actual</span>
+              <span class="legend-item"><span class="swatch" style="background:#258a83"></span>Random forest</span>
+              <span class="legend-item"><span class="swatch" style="background:#ca8033"></span>Lag-7 baseline</span>
+            </div>
+            <p class="small">One-day-ahead rolling holdout: each prediction uses only preceding observed values. This browser page displays the result from the project’s Python evaluation; it does not fit a model in the browser.</p>
+          </section>
+
+          <section class="card" aria-labelledby="accounting-title">
+            <h2 id="accounting-title">Accounting formula and boundaries</h2>
+            <p class="formula">scenario net removal (tCO₂e) = gross captured CO₂ (t) × retained-capture assumption − direct process emissions (tCO₂e) − electricity (MWh) × grid factor (tCO₂e/MWh)</p>
+            <dl class="line-items">
+              <dt>Gross capture</dt><dd id="line-gross">—</dd>
+              <dt>Retained capture</dt><dd id="line-retained">—</dd>
+              <dt>Direct process emissions</dt><dd id="line-process">—</dd>
+              <dt>Electricity use</dt><dd id="line-electricity">—</dd>
+              <dt>Grid factor</dt><dd id="line-grid-factor">—</dd>
+              <dt>Modeled electricity emissions</dt><dd id="line-grid-emissions">—</dd>
+              <dt><strong>Scenario net removal</strong></dt><dd id="line-net">—</dd>
+            </dl>
+            <details>
+              <summary>What is outside this boundary?</summary>
+              <p>Upstream materials, construction and capital equipment, transport, storage leakage, non-CO₂ effects, coproduct allocation, and a pathway-specific permanence or monitoring model are excluded. The retained-capture multiplier is an explicit scenario assumption, not a durability estimate. This is not a standard, certification, or complete life-cycle assessment.</p>
+            </details>
+          </section>
+        </div>
+
+        <aside class="side">
+          <section class="card" aria-labelledby="controls-title">
+            <h2 id="controls-title">Scenario settings</h2>
+            <div class="control">
+              <div class="control-row">
+                <label for="period-control">Accounting period</label>
+                <output id="period-output" for="period-control">365 days</output>
+              </div>
+              <input id="period-control" type="range" min="30" max="730" step="1" value="365">
+              <div class="range-ends"><span>30 days</span><span>730 days</span></div>
+            </div>
+            <div class="control">
+              <div class="control-row">
+                <label for="grid-control">Grid factor</label>
+                <output id="grid-output" for="grid-control">0.40 tCO₂e/MWh</output>
+              </div>
+              <input id="grid-control" type="range" min="0" max="1.5" step="0.01" value="0.40">
+              <div class="range-ends"><span>0.00</span><span>1.50 tCO₂e/MWh</span></div>
+              <p class="small">Illustrative scenario input; not a location-specific factor.</p>
+            </div>
+            <div class="control">
+              <div class="control-row">
+                <label for="retention-control">Retained capture</label>
+                <output id="retention-output" for="retention-control">90%</output>
+              </div>
+              <input id="retention-control" type="range" min="0" max="1" step="0.01" value="0.90">
+              <div class="range-ends"><span>0%</span><span>100%</span></div>
+              <p class="small">A scenario multiplier, not a measured permanence model.</p>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="data-title">
+            <h2 id="data-title">Data checks</h2>
+            <p class="status" id="quality-status"></p>
+            <p class="small" id="data-source"></p>
+            <p class="small">Potential outlier flags use a median-absolute-deviation heuristic. A flag is a prompt to inspect a value, not evidence of an operational fault.</p>
+          </section>
+
+          <section class="card">
+            <h2>Want the full project?</h2>
+            <p>The Python app, generator, tests, setup instructions, and detailed assumptions are in the repository.</p>
+            <a class="repo-link" href="https://github.com/SynPmk/cdr-ops-mrv-intelligence">Open the GitHub repository ↗</a>
+          </section>
+        </aside>
+      </div>
+      <footer>
+        A local-first, synthetic-only portfolio demo.
+        <a href="https://github.com/SynPmk/cdr-ops-mrv-intelligence">Source code and verified references</a>.
+        No external data source or company system is queried by this page.
+      </footer>
+    </main>
+    <script>
+      const byId = (id) => document.getElementById(id);
+      const number = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
+      const fixed = (value, digits = 2) => Number(value).toFixed(digits);
+      const colors = {
+        capture: "#186b52",
+        actual: "#172f2a",
+        model: "#258a83",
+        baseline: "#ca8033",
+        grid: "#e5ece7",
+        label: "#596c65"
+      };
+      let payload;
+
+      function svgElement(tag, attributes = {}) {
+        const element = document.createElementNS("http://www.w3.org/2000/svg", tag);
+        for (const [name, value] of Object.entries(attributes)) {
+          element.setAttribute(name, String(value));
+        }
+        return element;
+      }
+
+      function drawChart(svg, series) {
+        svg.replaceChildren();
+        const width = 960;
+        const height = 300;
+        const pad = { top: 16, right: 16, bottom: 28, left: 52 };
+        const allValues = series.flatMap((item) => item.values).filter(Number.isFinite);
+        if (!allValues.length) return;
+        let min = Math.min(...allValues);
+        let max = Math.max(...allValues);
+        if (min === max) { min -= 1; max += 1; }
+        const range = max - min;
+        const plotWidth = width - pad.left - pad.right;
+        const plotHeight = height - pad.top - pad.bottom;
+        const longest = Math.max(...series.map((item) => item.values.length));
+
+        for (let tick = 0; tick <= 4; tick += 1) {
+          const ratio = tick / 4;
+          const y = pad.top + ratio * plotHeight;
+          const value = max - ratio * range;
+          svg.appendChild(svgElement("line", {
+            x1: pad.left, y1: y, x2: width - pad.right, y2: y,
+            stroke: colors.grid, "stroke-width": 1
+          }));
+          const label = svgElement("text", {
+            x: pad.left - 8, y: y + 4, "text-anchor": "end",
+            fill: colors.label, "font-size": 12
+          });
+          label.textContent = number.format(value);
+          svg.appendChild(label);
+        }
+
+        for (const item of series) {
+          const points = item.values.map((value, index) => {
+            const x = pad.left + (index / Math.max(1, longest - 1)) * plotWidth;
+            const y = pad.top + ((max - value) / range) * plotHeight;
+            return `${index === 0 ? "M" : "L"}${x.toFixed(2)},${y.toFixed(2)}`;
+          }).join(" ");
+          svg.appendChild(svgElement("path", {
+            d: points, fill: "none", stroke: item.color,
+            "stroke-width": item.width || 2, "stroke-linecap": "round",
+            "stroke-linejoin": "round", opacity: item.opacity || 1
+          }));
+        }
+      }
+
+      function updateDashboard() {
+        const observations = payload.observations;
+        const periodDays = Number(byId("period-control").value);
+        const gridFactor = Number(byId("grid-control").value);
+        const retention = Number(byId("retention-control").value);
+        const selected = observations.slice(-periodDays);
+        const total = (key) => selected.reduce((sum, row) => sum + row[key], 0);
+        const gross = total("captured_co2_tonnes");
+        const process = total("process_emissions_tco2e");
+        const electricity = total("electricity_mwh");
+        const retained = gross * retention;
+        const gridEmissions = electricity * gridFactor;
+        const net = retained - process - gridEmissions;
+        const start = selected[0].date;
+        const end = selected[selected.length - 1].date;
+
+        byId("period-output").textContent = `${periodDays} days`;
+        byId("grid-output").textContent = `${fixed(gridFactor)} tCO₂e/MWh`;
+        byId("retention-output").textContent = `${Math.round(retention * 100)}%`;
+        byId("period-label").textContent = `${start} through ${end} · generated daily values`;
+        byId("gross-value").textContent = `${number.format(gross)} tCO₂`;
+        byId("net-value").textContent = `${number.format(net)} tCO₂e`;
+        byId("outlier-value").textContent = number.format(
+          payload.quality.potential_capture_outliers
+        );
+        byId("line-gross").textContent = `${number.format(gross)} tCO₂`;
+        byId("line-retained").textContent = `${number.format(retained)} tCO₂ (${Math.round(retention * 100)}% assumption)`;
+        byId("line-process").textContent = `${number.format(process)} tCO₂e`;
+        byId("line-electricity").textContent = `${number.format(electricity)} MWh`;
+        byId("line-grid-factor").textContent = `${fixed(gridFactor)} tCO₂e/MWh`;
+        byId("line-grid-emissions").textContent = `${number.format(gridEmissions)} tCO₂e`;
+        byId("line-net").textContent = `${number.format(net)} tCO₂e`;
+        drawChart(byId("capture-chart"), [{
+          values: selected.map((row) => row.captured_co2_tonnes),
+          color: colors.capture,
+          width: 2.5
+        }]);
+      }
+
+      async function loadDemo() {
+        try {
+          const response = await fetch("./demo-data.json", { credentials: "same-origin" });
+          if (!response.ok) throw new Error(`Preview data unavailable (${response.status}).`);
+          payload = await response.json();
+          if (payload.synthetic_only !== true || !Array.isArray(payload.observations)) {
+            throw new Error("Preview data did not pass its synthetic-data check.");
+          }
+          const forecast = payload.forecast;
+          byId("model-mae").textContent = `${fixed(forecast.model_mae)} tCO₂/day`;
+          byId("baseline-mae").textContent = `${fixed(forecast.baseline_mae)} tCO₂/day`;
+          byId("forecast-window").textContent =
+            `Trained through ${forecast.train_end}; later holdout ${forecast.test_start} to ${forecast.test_end}.`;
+          drawChart(byId("forecast-chart"), [
+            { values: forecast.predictions.map((row) => row.actual), color: colors.actual, width: 2.5 },
+            { values: forecast.predictions.map((row) => row.random_forest), color: colors.model, width: 2 },
+            { values: forecast.predictions.map((row) => row.lag_7_baseline), color: colors.baseline, width: 2 }
+          ]);
+          byId("quality-status").textContent =
+            `${payload.observations.length} synthetic rows passed validation; ${payload.quality.potential_capture_outliers} potential outlier(s).`;
+          byId("data-source").textContent =
+            `Generated reproducibly with seed ${payload.generator.seed}.`;
+          byId("dashboard").hidden = false;
+          byId("load-status").hidden = true;
+          for (const id of ["period-control", "grid-control", "retention-control"]) {
+            byId(id).addEventListener("input", updateDashboard);
+          }
+          updateDashboard();
+        } catch (error) {
+          byId("load-status").textContent =
+            `${error.message} Try refreshing, or use the source repository's local run instructions.`;
+          byId("load-status").classList.add("error");
+        }
+      }
+
+      loadDemo();
+    </script>
+  </body>
+</html>
