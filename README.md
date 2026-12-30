@@ -15,9 +15,9 @@ A small, process-agnostic operations dashboard for exploring synthetic carbon-di
 - Net-removal scenario arithmetic with visible grid-emissions and retained-capture assumptions.
 - A local Streamlit dashboard and a focused pytest suite.
 
-The app runs locally and does not query an external data source, company system, or user account. Its CSV download contains only the generated demo data.
+The app runs locally and does not query an external data source, API, or user account. Its CSV download contains only the generated demo data.
 
-The Pages preview is a static browser view. Its synthetic observations and forecast results are rebuilt from the same Python generator and evaluation code during deployment; the browser recalculates the scenario accounting when its controls change. To run the full Streamlit app locally, follow the instructions below.
+The Pages preview is a static browser view that serves a checked-in synthetic JSON payload, so it does not depend on a server or a build runner. The payload is generated from the same Python data generator and forecast evaluator; after changing either, refresh it with `python scripts/build_pages_data.py` and commit the generated `docs/demo-data.json` with those changes. The browser recalculates scenario accounting as its controls change; the displayed forecast results are precomputed by the Python evaluator. To run the full Streamlit app locally, follow the instructions below.
 
 ## Run locally
 
@@ -103,6 +103,11 @@ cdr_mrv/
   forecasting.py        Chronological model/baseline evaluation
   quality.py            Input validation and outlier flags
   synthetic.py          Seeded data generator and CSV command
+docs/
+  index.html            Static GitHub Pages preview
+  demo-data.json        Generated synthetic sample and forecast results
+scripts/
+  build_pages_data.py   Rebuild the Pages data payload
 tests/
   test_project_core.py  Focused core behavior tests
 ```

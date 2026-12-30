@@ -9,4 +9,3 @@ htmlcov/
 *.egg-info/
 demo_operations.csv
 synthetic_cdr_operations_demo.csv
-docs/demo-data.json
